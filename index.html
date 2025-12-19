@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 跨年倒計時</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', 微軟雅黑, sans-serif;
+        }
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+            padding: 20px; /* 增加內邊距，避免貼邊 */
+        }
+        .current-time {
+            font-size: 2.5rem; /* 當前時間略調小 */
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+        .countdown-tip {
+            font-size: 1.5rem; /* 倒計時提示字體縮細 */
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+        .countdown {
+            font-size: 4rem; /* 倒計時秒數大幅縮小，避免佔屏 */
+            font-weight: bold;
+            margin: 1rem 0;
+            text-shadow: 0 0 15px rgba(255,255,255,0.9);
+            max-width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .new-year {
+            font-size: 5rem; /* 新年快樂字體同步優化，不突兀 */
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(255,215,0,0.9);
+            animation: flash 1.5s infinite alternate;
+            display: none;
+            max-width: 100%;
+            line-height: 1.2; /* 避免換行後間距過大 */
+        }
+        @keyframes flash {
+            from { opacity: 0.8; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.03); } /* 動畫幅度減小，更沉穩 */
+        }
+        /* 響應式适配：手機端進一步縮小字體 */
+        @media (max-width: 768px) {
+            .current-time { font-size: 1.8rem; }
+            .countdown-tip { font-size: 1.2rem; }
+            .countdown { font-size: 3rem; }
+            .new-year { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 當前時間（精確到秒） -->
+    <div class="current-time" id="currentTime"></div>
+    
+    <!-- 倒計時提示+秒數（分離布局，更協調） -->
+    <div class="countdown-tip" id="countdownTip">距離 2026 年跨年還有（秒）</div>
+    <div class="countdown" id="countdown">0</div>
+    
+    <!-- 新年快樂（跨年后顯示） -->
+    <div class="new-year" id="newYear">新年快樂 🎉</div>
+
+    <script>
+        // 目標跨年時間：2026年1月1日 00:00:00
+        const targetTime = new Date('2026-01-01 00:00:00').getTime();
+        
+        // 獲取頁面元素
+        const currentTimeEl = document.getElementById('currentTime');
+        const countdownEl = document.getElementById('countdown');
+        const countdownTipEl = document.getElementById('countdownTip');
+        const newYearEl = document.getElementById('newYear');
+
+        // 時間格式化+實時更新函數
+        function updateCountdown() {
+            const now = new Date().getTime();
+            
+            // 1. 更新當前時間（YYYY-MM-DD HH:MM:SS）
+            const formatTime = now => {
+                const date = new Date(now);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hour = String(date.getHours()).padStart(2, '0');
+                const minute = String(date.getMinutes()).padStart(2, '0');
+                const second = String(date.getSeconds()).padStart(2, '0');
+                return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+            };
+            currentTimeEl.textContent = formatTime(now);
+
+            // 2. 跨年判斷+倒計時/新年切換
+            if (now >= targetTime) {
+                countdownTipEl.style.display = 'none';
+                countdownEl.style.display = 'none';
+                newYearEl.style.display = 'block';
+            } else {
+                const remainingSeconds = Math.round((targetTime - now) / 1000);
+                countdownEl.textContent = remainingSeconds;
+            }
+        }
+
+        // 初始化+每秒更新
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
